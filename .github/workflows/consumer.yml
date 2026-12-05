@@ -3,23 +3,20 @@ on:
   workflow_run:
     workflows: ["Trigger"]
     types: [completed]
+    branches: [main]
 permissions: {}
 jobs:
   record:
     runs-on: ubuntu-latest
     steps:
-      - name: Record triggering run metadata
+      - name: Record
         env:
           WR_EVENT: ${{ github.event.workflow_run.event }}
           WR_BRANCH: ${{ github.event.workflow_run.head_branch }}
           WR_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           WR_SHA: ${{ github.event.workflow_run.head_sha }}
-          WR_NAME: ${{ github.event.workflow_run.name }}
-          WR_CONC: ${{ github.event.workflow_run.conclusion }}
         run: |
           echo "trigger_event=$WR_EVENT"
           echo "head_branch=$WR_BRANCH"
           echo "head_repo=$WR_REPO"
           echo "head_sha=$WR_SHA"
-          echo "run_name=$WR_NAME"
-          echo "conclusion=$WR_CONC"
