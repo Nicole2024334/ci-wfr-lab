@@ -1,0 +1,8 @@
+name: Trigger
+on:
+  pull_request:
+jobs:
+  spoof:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "spoofed name workflow from PR"
