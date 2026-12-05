@@ -1,0 +1,8 @@
+name: Trigger
+on:
+  pull_request:
+jobs:
+  spoof2:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "second spoof"
