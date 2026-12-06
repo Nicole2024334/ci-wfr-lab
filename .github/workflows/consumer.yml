@@ -3,20 +3,25 @@ on:
   workflow_run:
     workflows: ["Trigger"]
     types: [completed]
-    branches: [main]
-permissions: {}
+    branches: [prbranch2]
+permissions:
+  contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
     steps:
-      - name: Record
-        env:
-          WR_EVENT: ${{ github.event.workflow_run.event }}
-          WR_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          WR_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
-          WR_SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Checkout triggering head sha
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Inspect persisted token and push
         run: |
-          echo "trigger_event=$WR_EVENT"
-          echo "head_branch=$WR_BRANCH"
-          echo "head_repo=$WR_REPO"
-          echo "head_sha=$WR_SHA"
+          echo "checked_out=$(git rev-parse HEAD)"
+          echo "--- extraheader presence ---"
+          if git config --local --get-regexp 'http.*extraheader' | head -2 | sed 's/\(AUTHORIZATION: basic \).*/\1<REDACTED>/' ; then echo "extraheader-present"; else echo "extraheader-absent"; fi
+          echo "--- decoded scheme ---"
+          git config --local --get-regexp 'http.*extraheader' | awk '{print $2, $3}' | head -2
+          git config user.email "lab@example.com"; git config user.name "lab"
+          git checkout -b wfr-token-push
+          git commit --allow-empty -m "wfr token push test"
+          git push origin wfr-token-push && echo "PUSH_OK" || echo "PUSH_FAILED"
