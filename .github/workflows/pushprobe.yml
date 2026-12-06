@@ -1,0 +1,16 @@
+name: PushProbe
+on: push
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record push + oidc availability
+        run: |
+          echo "event=${GITHUB_EVENT_NAME}"
+          echo "ref=${GITHUB_REF}"
+          echo "head=${GITHUB_SHA}"
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL}" ]; then echo "idtoken_url=present"; else echo "idtoken_url=absent"; fi
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" ]; then echo "idtoken_req_token=present"; else echo "idtoken_req_token=absent"; fi
