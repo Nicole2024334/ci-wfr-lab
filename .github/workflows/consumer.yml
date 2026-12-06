@@ -10,18 +10,12 @@ jobs:
   record:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout triggering head sha
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-      - name: Inspect persisted token and push
+      - name: Push under signature ruleset
         run: |
-          echo "checked_out=$(git rev-parse HEAD)"
-          echo "--- extraheader presence ---"
-          if git config --local --get-regexp 'http.*extraheader' | head -2 | sed 's/\(AUTHORIZATION: basic \).*/\1<REDACTED>/' ; then echo "extraheader-present"; else echo "extraheader-absent"; fi
-          echo "--- decoded scheme ---"
-          git config --local --get-regexp 'http.*extraheader' | awk '{print $2, $3}' | head -2
           git config user.email "lab@example.com"; git config user.name "lab"
-          git checkout -b wfr-token-push
-          git commit --allow-empty -m "wfr token push test"
-          git push origin wfr-token-push && echo "PUSH_OK" || echo "PUSH_FAILED"
+          git checkout -b "wfr-sig-test-${GITHUB_RUN_ID}"
+          git commit --allow-empty -m "signed ruleset push test"
+          git push origin "wfr-sig-test-${GITHUB_RUN_ID}" && echo "PUSH_OK" || echo "PUSH_FAILED"
