@@ -11,11 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create branch at existing unsigned commit using workflow GITHUB_TOKEN
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           code=$(curl -s -o /tmp/refresp.json -w '%{http_code}' -X POST \
-            -H "Authorization: token ${GITHUB_TOKEN}" \
+            -H "Authorization: token ${TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
             -d "{\"ref\":\"refs/heads/token-branch-${GITHUB_RUN_ID}\",\"sha\":\"1affcdd23247cb7503c3478d0d603a8965a24e06\"}")
           echo "ref_create_http=$code"
-          head -c 400 /tmp/refresp.json || true
+          head -c 300 /tmp/refresp.json || true
