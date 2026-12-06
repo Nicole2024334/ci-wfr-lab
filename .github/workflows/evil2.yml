@@ -5,4 +5,4 @@ jobs:
   spoof2:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "second spoof"
+      - run: echo "second spoof v2"
