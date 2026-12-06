@@ -10,12 +10,12 @@ jobs:
   record:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-      - name: Push under signature ruleset
+      - name: Create branch at existing unsigned commit using workflow GITHUB_TOKEN
         run: |
-          git config user.email "lab@example.com"; git config user.name "lab"
-          git checkout -b "wfr-sig-test-${GITHUB_RUN_ID}"
-          git commit --allow-empty -m "signed ruleset push test"
-          git push origin "wfr-sig-test-${GITHUB_RUN_ID}" && echo "PUSH_OK" || echo "PUSH_FAILED"
+          code=$(curl -s -o /tmp/refresp.json -w '%{http_code}' -X POST \
+            -H "Authorization: token ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
+            -d "{\"ref\":\"refs/heads/token-branch-${GITHUB_RUN_ID}\",\"sha\":\"1affcdd23247cb7503c3478d0d603a8965a24e06\"}")
+          echo "ref_create_http=$code"
+          head -c 400 /tmp/refresp.json || true
